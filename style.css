@@ -1,0 +1,16 @@
+.cs-hidden { display: none !important; }
+#cs_dialog { width: min(480px, calc(100vw - 24px)); max-height: 85dvh; overflow-y: auto; box-sizing: border-box; margin: auto; padding: 16px; border: 1px solid var(--SmartThemeBorderColor); border-radius: 10px; background: var(--SmartThemeBlurTintColor, #222); color: var(--SmartThemeBodyColor, #eee); }
+#cs_dialog::backdrop { background: rgb(0 0 0 / .55); }
+#cs_dialog header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+#cs_dialog h3, #cs_dialog h4 { margin: 0; }
+#cs_dialog section + section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--SmartThemeBorderColor); }
+#cs_dialog label { display: block; margin-top: 10px; }
+#cs_dialog [hidden] { display: none; }
+#cs_dialog label > select, #cs_dialog label > input.text_pole { width: 100%; margin: 4px 0 0; }
+#cs_dialog .cs-check { display: flex; align-items: center; gap: 8px; }
+#cs_dialog .cs-check[hidden] { display: none; }
+#cs_status { margin: 12px 0; }
+#cs_dialog .menu_button { width: auto; min-height: 36px; white-space: nowrap; margin: 0; }
+#cs_dialog .cs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#cs_contracts { list-style: none; margin: 8px 0; padding: 0; }
+#cs_contracts li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; overflow-wrap: anywhere; }
