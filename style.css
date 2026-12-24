@@ -1,16 +1,25 @@
+/* 두 테마가 함께 쓰는 바탕. 색과 배치는 themes/<이름>.css에 있다. */
 .cs-hidden { display: none !important; }
-#cs_dialog { width: min(480px, calc(100vw - 24px)); max-height: 85dvh; overflow-y: auto; box-sizing: border-box; margin: auto; padding: 16px; border: 1px solid var(--SmartThemeBorderColor); border-radius: 10px; background: var(--SmartThemeBlurTintColor, #222); color: var(--SmartThemeBodyColor, #eee); }
-#cs_dialog::backdrop { background: rgb(0 0 0 / .55); }
-#cs_dialog header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-#cs_dialog h3, #cs_dialog h4 { margin: 0; }
-#cs_dialog section + section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--SmartThemeBorderColor); }
-#cs_dialog label { display: block; margin-top: 10px; }
-#cs_dialog [hidden] { display: none; }
-#cs_dialog label > select, #cs_dialog label > input.text_pole { width: 100%; margin: 4px 0 0; }
-#cs_dialog .cs-check { display: flex; align-items: center; gap: 8px; }
-#cs_dialog .cs-check[hidden] { display: none; }
-#cs_status { margin: 12px 0; }
-#cs_dialog .menu_button { width: auto; min-height: 36px; white-space: nowrap; margin: 0; }
-#cs_dialog .cs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-#cs_contracts { list-style: none; margin: 8px 0; padding: 0; }
-#cs_contracts li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; overflow-wrap: anywhere; }
+#cs_dialog { box-sizing: border-box; width: min(960px, calc(100vw - 32px)); height: min(680px, calc(100dvh - 32px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #f5f7fc; color: #2b355f; color-scheme: light; box-shadow: 0 18px 50px rgb(15 20 45 / .35); }
+#cs_dialog::backdrop { background: rgb(18 22 40 / .5); backdrop-filter: none; }
+
+/* SillyTavern의 기본 모양을 지운다 */
+#cs_dialog :where(*) { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; text-shadow: none; box-shadow: none; list-style: none; opacity: 1; filter: none; transition: none; }
+#cs_dialog :where(button, select, label, input[type=radio]) { cursor: pointer; }
+#cs_dialog :where(button, select, input, textarea) { appearance: none; width: auto; min-height: 0; }
+#cs_dialog :where(button:disabled) { cursor: default; }
+#cs_dialog :where(i, em) { font-style: normal; display: block; }
+#cs_dialog :where(input, textarea) { user-select: text; }
+#cs_dialog h1:focus { outline: 0; }
+
+/* 칸 전체가 눌리도록 라디오를 칸 위에 투명하게 깐다 */
+#cs_dialog .cs-tile input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+#cs_dialog .cs-tile input::before { content: none; }
+#cs_dialog .cs-icon { width: 24px; height: 24px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; }
+#cs_dialog .cs-icon path { vector-effect: non-scaling-stroke; }
+#cs_dialog input[type=search]::-webkit-search-cancel-button { opacity: .6; cursor: pointer; }
+#cs_dialog .cs-ja { font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+
+@media (max-width: 600px) {
+    #cs_dialog { width: 100vw; height: 100dvh; box-shadow: none; }
+}
