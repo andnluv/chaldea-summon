@@ -1,5 +1,5 @@
-.cs-win { --ink: #2b3248; --sub: #5a647c; --au: #c3a768; --aut: #7b6330; --navy: linear-gradient(#5d6b98, #47537e); --hair: #cdd5e3; --m: 32px; --gap: 40px; --serif: 'Noto Serif KR', serif;
-    position: relative; height: 100%; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px 76px minmax(0, 1fr) 88px; background: url(img/bg.webp) 50% 100% / cover; color: var(--ink); font: 400 15px/1.45 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+.cs-win, .cs-stage { --ink: #2b3248; --sub: #5a647c; --au: #c3a768; --aut: #7b6330; --navy: linear-gradient(#5d6b98, #47537e); --hair: #cdd5e3; --m: 32px; --gap: 40px; --serif: 'Noto Serif KR', serif; font: 400 15px/1.45 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+.cs-win { position: relative; height: 100%; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px 76px minmax(0, 1fr) 88px; background: url(img/bg.webp) 50% 100% / cover; color: var(--ink); }
 
 /* 판: ::before = 깎인 바탕색, ::after = 가는 선 그림. --v만큼 보이는 높이만 줄이고 누르는 넓이는 그대로 둔다 */
 :is(.cs-pill, .cs-tile, .cs-toggle, .cs-find, .cs-row, .cs-top, .cs-steps li, .cs-strip) { position: relative; isolation: isolate; }
@@ -84,8 +84,8 @@ h2 { font: 500 17px/1 var(--serif); }
 .cs-cls.is-on { --src: url(img/gold.webp); --bg: var(--navy); color: #fff; }
 .cs-cls.is-on .cs-icon { color: #ecdcae; }
 .cs-toggle { width: 100%; margin-top: 16px; height: 52px; padding: 0 18px; display: flex; align-items: center; gap: 12px; }
-.cs-toggle b { margin-left: auto; color: var(--sub); font-size: 14px; }
-.cs-toggle i { width: 48px; height: 24px; background: url(img/sw0.webp) 0 0 / 100%; }
+.cs-toggle b { flex: none; margin-left: auto; color: var(--sub); font-size: 14px; }
+.cs-toggle i { flex: none; width: 48px; height: 24px; background: url(img/sw0.webp) 0 0 / 100% no-repeat; }
 .cs-toggle[aria-checked=true] i { background-image: url(img/sw1.webp); }
 .cs-finder { margin-top: 10px; height: 386px; display: flex; flex-direction: column; gap: 8px; }
 .cs-found { flex: 1; overflow: auto; padding: 0 4px 12px 0; display: grid; gap: 4px; align-content: start; scrollbar-width: thin; scrollbar-color: #b9c3d7 transparent; }
@@ -93,14 +93,14 @@ h2 { font: 500 17px/1 var(--serif); }
 
 /* 상세와 대기 상태 */
 .cs-det { display: grid; grid-template-columns: 264px minmax(0, 1fr); column-gap: var(--gap); }
-.cs-det > .cs-stand { grid-row: 1 / span 6; }
+.cs-det > .cs-stand { grid-row: 1 / span 7; }
 .cs-pic { position: relative; height: 352px; background: url(img/empty.webp) 50% / cover; clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }
 .cs-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
 .cs-frame { position: absolute; inset: 0; border: 0 solid transparent; border-image: url(img/pic.webp) 60 fill / 20px stretch; }
 .cs-pic > .cs-icon { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; color: #56617d; }
 .cs-pic > .cs-seal { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px; }
 .cs-stand .cs-pill { width: 100%; margin-top: 8px; }
-.cs-det section { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; min-height: 52px; border-top: 1px solid var(--hair); }
+.cs-det section { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; min-height: 44px; border-top: 1px solid var(--hair); }
 .cs-det .cs-hd, .cs-bond .cs-step { display: contents; }
 .cs-det .cs-hd::after { content: none; }
 .cs-det h2 { grid-area: 1 / 1; font: 400 14px/1.45 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif; color: var(--sub); white-space: nowrap; }
@@ -170,11 +170,44 @@ dd { font: 400 17px/1.4 var(--serif); }
 .cs-none p { font: 400 18px/1.6 var(--serif); }
 .cs-none small { display: block; margin-top: 6px; color: var(--sub); }
 
+/* 재림 단계별 그림 */
+.cs-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
+.cs-gallery > p { grid-column: 1 / -1; margin-top: 4px; color: var(--sub); }
+.cs-slot { display: block; text-align: center; }
+.cs-slot .cs-pic { position: relative; inset: auto; height: auto; aspect-ratio: 3 / 4; }
+.cs-slot .cs-pic > .cs-icon { width: 34px; height: 34px; margin: -17px; }
+.cs-slot.is-empty .cs-pic { opacity: .55; } .cs-slot:hover .cs-pic { opacity: 1; }
+.cs-slot b { display: block; margin-top: 10px; font: 500 16px/1.4 var(--serif); }
+.cs-slot.is-on b::after { content: ' 지금'; font: 400 13px/1 'IBM Plex Sans KR', sans-serif; color: #7b6330; }
+.cs-slot small { display: block; font-size: 13px; color: var(--sub); }
+
+/* 그림 만들기 */
+.cs-paint { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 0 var(--gap, 40px); }
+.cs-paint .cs-stand { position: relative; height: 336px; } .cs-paint .cs-pic { position: absolute; inset: 0; height: auto; }
+.cs-stand.is-busy .cs-pic { opacity: .35; } .cs-stand.is-busy > p { position: absolute; inset: auto 0 24px; text-align: center; font: 500 17px/1.4 var(--serif); animation: cs-wait 1.6s ease-in-out infinite alternate; }
+.cs-paint textarea, .cs-brush textarea { margin-top: 8px; } .cs-paint .cs-dim, .cs-brush .cs-dim { margin-top: 10px; font-size: 14px; }
+.cs-paint .cs-act { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 14px; }
+.cs-brush { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 40px; } .cs-brush > :is(button, :last-child) { grid-column: 1 / -1; } .cs-brush textarea { height: 150px; } .cs-brush .cs-toggle { width: 100%; margin: 0; } .cs-brush .cs-hd .cs-pill { order: 2; }
+
+/* 기록 */
+.cs-log li { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 6px 0; border-bottom: 1px solid var(--hair); }
+.cs-log li > i { width: 36px; flex: none; display: grid; place-items: center; color: #56617d; }
+.cs-log .cs-seal { width: 26px; height: 26px; margin: 0; } .cs-log .cs-seal.is-own { width: 36px; height: 26px; }
+.cs-log .cs-nm b { font-size: 16px; white-space: normal; }
+.cs-log li:is(.is-summon, .is-ascend, .is-episode_end) > i { color: #7b6330; }
+
+/* 소환 연출 */
+.cs-altar .cs-circle { background-image: url(img/ring.webp); } .cs-altar .is-inner { background-image: url(img/ring2.webp); }
+.cs-back-face { background-image: url(img/back.webp) !important; }
+.cs-hero p { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #d5dcf3; } .cs-hero em { color: #ead9ab; letter-spacing: .08em; }
+.cs-hero b { font: 500 30px/1.45 var(--serif); letter-spacing: -.01em; } .is-long .cs-hero b { font-size: 23px; }
+.cs-hero small { font-size: 14px; color: #bcc6e6; } .cs-hero small:last-child { margin-top: 10px; }
+
 /* 테마 */
-.cs-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.cs-themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px var(--gap); } .cs-themes .cs-toggle { grid-column: 1 / -1; margin: 0; }
 .cs-choice { padding: 14px 14px 12px; }
 .cs-choice.is-on { --src: url(img/gold.webp); --bg: linear-gradient(#e6ecf8, #d3dcf0); }
-.cs-thumb { display: block; aspect-ratio: 960 / 680; background: #e8ecf5 50% 0 / cover; }
+.cs-thumb { display: block; aspect-ratio: 960 / 600; background: #e8ecf5 50% 0 / cover; }
 .cs-choice .cs-tx { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; }
 .cs-choice small { font-size: 14px; color: var(--sub); }
 
@@ -200,6 +233,7 @@ dd { font: 400 17px/1.4 var(--serif); }
     .cs-win { grid-template-rows: 46px 58px minmax(0, 1fr) 72px; } .cs-head { padding-top: 0; } .cs-top { height: 50px; } .cs-main { top: 2px; } .cs-foot.cs-foot::before, .cs-foot.cs-foot::after { top: 31.4px; } .is-asking { margin: 4px var(--m) 8px; }
 }
 @media (max-width: 600px) {
+    .cs-paint, .cs-brush { grid-template-columns: minmax(0, 1fr); gap: 12px; } .cs-brush textarea { height: 100px; } .cs-paint .cs-stand { width: 150px; height: 200px; margin: 0 auto; }
     .cs-win { --m: 18px; --gap: 14px; grid-template-rows: 54px 72px minmax(0, 1fr) 84px; background-image: url(img/bgm.webp); }
     .cs-head { padding-top: 5px; } nav { gap: 24px; } .cs-tools { gap: 14px; }
     .cs-top { --bg: #fff; --wid: 0 30px; --clip: polygon(9px 0, calc(100% - 9px) 0, calc(100% - 2.2px) 50%, calc(100% - 9px) 100%, 9px 100%, 2.2px 50%); margin: 0 3px; padding: 0 calc(var(--m) - 3px); height: 62px; gap: 10px; }
@@ -220,7 +254,7 @@ dd { font: 400 17px/1.4 var(--serif); }
     .cs-side .cs-find { width: 210px; }
     .cs-rows { grid-template-columns: minmax(0, 1fr); } .cs-up { width: 58px; display: block; line-height: 1.35; font-size: 13px; } .cs-pips { margin: 1px 0 0 -1px; } .cs-bd { width: 30px; margin-left: 16px; display: block; text-align: center; line-height: 1.3; font-size: 13px; } .cs-bd b { display: block; font-size: 15px; }
     .cs-none { margin-top: 60px; }
-    .cs-themes { grid-template-columns: minmax(0, 1fr); } .cs-thumb { aspect-ratio: 960 / 520; }
+    .cs-themes { grid-template-columns: minmax(0, 1fr); } .cs-thumb { aspect-ratio: 960 / 460; } .cs-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; } .cs-hero b { font-size: 26px; }
     .is-asking { margin: -20px 10px 8px; padding: 10px 12px 4px 16px; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; } .is-asking .cs-act { gap: 6px; justify-content: flex-end; } .is-asking .cs-pill { padding: 2px 12px 0; }
 }
 @media (max-width: 374px) {

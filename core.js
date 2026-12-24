@@ -55,6 +55,24 @@ export function draw(pool, master, rng = Math.random) {
     return pool[ws.findIndex(w => (n -= w) < 0)] ?? pool.at(-1);
 }
 
+// ---------- 기록 ----------
+const LOG_MAX = 500;
+/** 있었던 일을 남긴다. t: summon|add|ascend|bond|episode|episode_end|seal|release, at: 메시지 번호(없으면 null), v: 단계나 방법 */
+export function note(st, t, { no, m, at = null, v } = {}) {
+    (st.log ??= []).push({ t, at, d: Date.now(), ...(no !== undefined && { no }), ...(m !== undefined && { m }), ...(v !== undefined && { v }) });
+    if (st.log.length > LOG_MAX) st.log.splice(0, st.log.length - LOG_MAX);
+}
+/** 취소한 일을 기록에서도 지운다. */
+function unnote(st, t, at, no) {
+    const i = (st.log ?? []).findLastIndex(e => e.t === t && e.at === at && e.no === no);
+    if (i >= 0) st.log.splice(i, 1);
+}
+/** 새것부터 늘어놓은 기록. 기록이 없던 때의 계약은 계약 목록에서 채운다. */
+export function history(st, no) {
+    const log = st.log ?? [], old = st.contracts.filter(c => !log.some(e => (e.t === 'summon' || e.t === 'add') && e.no === c.no && e.at === c.at)).map(c => ({ t: c.at == null ? 'add' : 'summon', at: c.at, no: c.no, m: c.master }));
+    return [...old, ...log].filter(e => no === undefined || e.no === no).reverse();
+}
+
 // ---------- 재림과 인연 ----------
 export const MAX_ASC = 4, MAX_BOND = 10;
 /** 0 = 소환 당시, 4 = 최종 재림. 값이 없는 예전 기록은 0으로 본다. */
@@ -66,10 +84,11 @@ const BOND_JA = [[10, '互いに最も深く信じ合う'], [8, '本心や弱さ
 export const contractOf = (st, no) => st.contracts.find(c => c.no === Number(no) && !c.left);
 
 /** 준비 중이거나 진행 중인 일을 그 서번트와 함께 정리한다. */
-export function release(st, no) {
+export function release(st, no, at = null) {
     const c = contractOf(st, no);
     if (!c) return false;
     c.left = true;
+    note(st, 'release', { no: c.no, m: c.master, at });
     for (const k of ['pending', 'last', 'scene']) if (st[k]?.no === c.no) st[k] = null;
     return true;
 }
@@ -113,12 +132,12 @@ export function namePattern(s) {
 }
 
 /** 답변에 나온 계약 서번트의 인연을 쌓는다. 단계가 오른 계약을 돌려준다. */
-export function growBonds(st, byNo, text) {
+export function growBonds(st, byNo, text, at = null) {
     const t = String(text).normalize('NFKC'), up = [];
     for (const c of active(st)) {
         if (bondOf(c) >= MAX_BOND || !namePattern(byNo.get(c.no) ?? {})?.test(t)) continue;
         c.pt = (c.pt ?? 0) + 1;
-        if (c.pt >= BOND_NEED[bondOf(c)]) { c.bond = bondOf(c) + 1; c.pt = 0; up.push(c); }
+        if (c.pt >= BOND_NEED[bondOf(c)]) { c.bond = bondOf(c) + 1; c.pt = 0; up.push(c); note(st, 'bond', { no: c.no, m: c.master, at, v: c.bond }); }
     }
     return up;
 }
@@ -141,10 +160,11 @@ export function prepareEpisode(st, no, masters) {
     st.pending = { method: 'episode', no: Number(no), master: contractOf(st, no).master };
     return true;
 }
-/** 막간을 끝낸다. done이 false면 본 것으로 치지 않는다. */
-export function endEpisode(st, done = true) {
+/** 막간을 끝낸다. done이 false면 본 것으로 치지 않고 시작한 기록도 지운다. */
+export function endEpisode(st, done = true, at = null) {
     const c = st.scene && contractOf(st, st.scene.no);
-    if (c && done) c.ep = (c.ep ?? 0) + 1;
+    if (c && done) { c.ep = (c.ep ?? 0) + 1; note(st, 'episode_end', { no: c.no, m: c.master, at, v: st.scene.ep }); }
+    if (c && !done) unnote(st, 'episode', st.scene.at, c.no);
     const had = !!st.scene;
     st.scene = null;
     return had;
@@ -188,6 +208,7 @@ export function settle(st, list, masters, messageId, rng = Math.random) {
         if (!sealsOf(st, o.master)) return null;
         setSeals(st, o.master, sealsOf(st, o.master) - 1);
         st.last = { method: 'seal', master: o.master, at: messageId };
+        note(st, 'seal', { m: o.master, at: messageId, v: sealsOf(st, o.master) });
         st.pending = null;
         return { method: 'seal' };
     }
@@ -195,6 +216,7 @@ export function settle(st, list, masters, messageId, rng = Math.random) {
         const e = episodeOf(st, o.no, masters);
         if (!e?.open || st.scene) return null;
         st.scene = { no: o.no, ep: e.n, at: messageId };
+        note(st, 'episode', { no: o.no, m: o.master, at: messageId, v: e.n });
         st.pending = st.last = null;
         return { method: 'episode', s: list.find(x => x.no === o.no) };
     }
@@ -210,6 +232,7 @@ export function resolve(st, list, masters, messageId, rng = Math.random) {
         if (!s || ascOf(c) >= MAX_ASC) return null;
         st.last = { no: c.no, master: c.master, method: 'ascend', at: messageId, look: c.look ?? '' };
         c.asc = ascOf(c) + 1;
+        note(st, 'ascend', { no: c.no, m: c.master, at: messageId, v: c.asc });
         c.look = '';   // 모습이 바뀌었으니 이전 메모는 비운다(취소하면 되돌림)
         st.pending = null;
         return s;
@@ -218,12 +241,14 @@ export function resolve(st, list, masters, messageId, rng = Math.random) {
     if (!s) return null;
     st.contracts.push({ no: s.no, master: o.master, at: messageId, left: false });
     st.last = { no: s.no, master: o.master, method: o.method, at: messageId };
+    note(st, 'summon', { no: s.no, m: o.master, at: messageId, v: o.method });
     st.pending = null;
     return s;
 }
 
 export function undo(st) {
     if (!st.last) return false;
+    unnote(st, st.last.method === 'seal' || st.last.method === 'ascend' ? st.last.method : 'summon', st.last.at, st.last.no);
     if (st.last.method === 'seal') {
         setSeals(st, st.last.master, sealsOf(st, st.last.master) + 1);
         st.last = null;

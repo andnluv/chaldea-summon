@@ -1,5 +1,5 @@
 // tools/themes/<이름>/theme.css와 img/*.webp를 themes/<이름>.css 한 파일로 묶는다. 실행: node tools/build-themes.mjs
-// 그림은 base64로 넣고, 다른 화면에 영향을 주지 않도록 모든 선택자 앞에 #cs_dialog를 붙인다.
+// 그림은 base64로 넣고, 다른 화면에 영향을 주지 않도록 모든 선택자 앞에 소환실 창(#cs_dialog)과 소환 연출(#cs_show)을 붙인다.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,7 @@ function scope(css) {
         let end = open + 1;
         for (let depth = 1; depth; end++) depth += css[end] === '{' ? 1 : css[end] === '}' ? -1 : 0;
         const body = css.slice(open + 1, end - 1).trim();
-        out += sel.startsWith('@') ? `${sel} {\n${scope(body)}}\n` : `${split(sel).map(s => '#cs_dialog ' + s).join(', ')} { ${body} }\n`;
+        out += sel.startsWith('@') ? `${sel} {\n${scope(body)}}\n` : `${split(sel).map(s => ':is(#cs_dialog, #cs_show) ' + s).join(', ')} { ${body} }\n`;
         i = end;
     }
     return out;
@@ -36,7 +36,7 @@ for (const n of names) {
     // 같은 그림을 여러 번 쓰면 변수 하나로 묶는다.
     const out = scope(css).replace(/url\(img\/([\w-]+)\.webp\)/g, (_, k) => { used.set(k, data(path.join(src, n, 'img', k + '.webp'))); return `var(--img-${k})`; });
     const file = path.join(root, 'themes', n + '.css');
-    fs.writeFileSync(file, `/* tools/build-themes.mjs가 만든 파일. 고칠 때는 tools/themes/${n}/theme.css를 고친다. */\n#cs_dialog { ${[...used].map(([k, v]) => `--img-${k}: ${v};`).join(' ')} }\n${out}`);
+    fs.writeFileSync(file, `/* tools/build-themes.mjs가 만든 파일. 고칠 때는 tools/themes/${n}/theme.css를 고친다. */\n#cs_dialog, #cs_show { ${[...used].map(([k, v]) => `--img-${k}: ${v};`).join(' ')} }\n${out}`);
     console.log(n, Math.round(fs.statSync(file).size / 1024) + 'KB');
     for (const f of fs.readdirSync(path.join(src, n, 'img'))) if (!used.has(f.replace('.webp', ''))) console.log('  쓰지 않는 그림:', f);
 }

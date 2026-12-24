@@ -4,21 +4,50 @@
 #cs_dialog::backdrop { background: rgb(18 22 40 / .5); backdrop-filter: none; }
 
 /* SillyTavern의 기본 모양을 지운다 */
-#cs_dialog :where(*) { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; text-shadow: none; box-shadow: none; list-style: none; opacity: 1; filter: none; transition: none; }
-#cs_dialog :where(button, select, label, input[type=radio]) { cursor: pointer; }
-#cs_dialog :where(button, select, input, textarea) { appearance: none; width: auto; min-height: 0; }
-#cs_dialog :where(button:disabled) { cursor: default; }
-#cs_dialog :where(i, em) { font-style: normal; display: block; }
-#cs_dialog :where(input, textarea) { user-select: text; }
+:is(#cs_dialog, #cs_show) :where(*) { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; text-shadow: none; box-shadow: none; list-style: none; opacity: 1; filter: none; transition: none; }
+:is(#cs_dialog, #cs_show) :where(button, select, label, input[type=radio]) { cursor: pointer; }
+:is(#cs_dialog, #cs_show) :where(button, select, input, textarea) { appearance: none; width: auto; min-height: 0; }
+:is(#cs_dialog, #cs_show) :where(button:disabled) { cursor: default; }
+:is(#cs_dialog, #cs_show) :where(i, em) { font-style: normal; display: block; }
+:is(#cs_dialog, #cs_show) :where(input, textarea) { user-select: text; }
 #cs_dialog h1:focus { outline: 0; }
 
 /* 칸 전체가 눌리도록 라디오를 칸 위에 투명하게 깐다 */
 #cs_dialog .cs-tile input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
 #cs_dialog .cs-tile input::before { content: none; }
-#cs_dialog .cs-icon { width: 24px; height: 24px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; }
-#cs_dialog .cs-icon path { vector-effect: non-scaling-stroke; }
+:is(#cs_dialog, #cs_show) .cs-icon { width: 24px; height: 24px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; }
+:is(#cs_dialog, #cs_show) .cs-icon path { vector-effect: non-scaling-stroke; }
 #cs_dialog input[type=search]::-webkit-search-cancel-button { opacity: .6; cursor: pointer; }
-#cs_dialog .cs-ja { font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+:is(#cs_dialog, #cs_show) .cs-ja { font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+
+/* 소환 연출: 소환진(0초) → 카드 뒷면(0.7초) → 뒤집힘(1.7초) → 이름(2.1초). 색과 그림은 테마에 있다. */
+#cs_show { position: fixed; inset: 0; z-index: 100000; box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #fff; background: radial-gradient(circle at 50% 44%, rgb(42 52 95 / .97), rgb(14 18 38 / .985) 70%); cursor: pointer; user-select: none; animation: cs-fade .35s both; }
+#cs_show.is-leaving { opacity: 0; transition: opacity .3s; pointer-events: none; }
+#cs_show .cs-stage { --card: min(250px, 58vw, 33vh); position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 26px; padding: 0 20px; background: none; }
+#cs_show .cs-altar { position: relative; width: var(--card); aspect-ratio: 3 / 4; perspective: 1100px; }
+#cs_show .cs-circle { position: absolute; left: 50%; top: 50%; width: calc(var(--card) * 2.75); aspect-ratio: 1; margin: calc(var(--card) * -1.375) 0 0 calc(var(--card) * -1.375); background: center / 100% 100%; animation: cs-open 1s cubic-bezier(.2, .8, .3, 1) both, cs-dim .7s 2.1s both, cs-spin 70s linear infinite; }
+#cs_show .cs-circle.is-inner { width: calc(var(--card) * 1.9); margin: calc(var(--card) * -.95) 0 0 calc(var(--card) * -.95); animation-delay: .2s, 2.1s, 0s; animation-direction: normal, normal, reverse; animation-duration: 1s, .7s, 45s; }
+#cs_show .cs-flash { position: absolute; left: 50%; top: 50%; width: calc(var(--card) * 3); aspect-ratio: 1; margin: calc(var(--card) * -1.5) 0 0 calc(var(--card) * -1.5); background: radial-gradient(circle, rgb(255 252 240 / .95), rgb(210 220 255 / .4) 30%, transparent 62%); animation: cs-flash .9s 1.45s both; }
+#cs_show .cs-card { position: absolute; inset: 0; transform-style: preserve-3d; animation: cs-turn 1.2s .7s cubic-bezier(.3, .1, .25, 1) both; }
+#cs_show :is(.cs-back-face, .cs-front-face) { position: absolute; inset: 0; backface-visibility: hidden; background: center / 100% 100%; }
+#cs_show .cs-back-face { animation: cs-fade .35s .7s both; }   /* 카드 자체에 투명도를 주면 앞뒷면이 겹쳐 보인다 */
+#cs_show .cs-front-face { transform: rotateY(180deg); }
+#cs_show .cs-front-face .cs-pic { position: absolute; inset: 0; height: auto; }
+#cs_show .cs-front-face .has-pic { animation: cs-fade .6s 1.95s both; }
+#cs_show .cs-hero { position: relative; display: grid; justify-items: center; max-width: 100%; text-align: center; animation: cs-rise .6s 2.1s both; }
+#cs_show.is-done :is(.cs-altar, .cs-altar *, .cs-hero) { animation-delay: 0s; animation-duration: 0s; }
+#cs_show.is-done .cs-circle { animation-duration: 0s, .4s, 70s; }
+#cs_show.is-done .cs-circle.is-inner { animation-duration: 0s, .4s, 45s; }
+#cs_show .cs-hero::before { content: ''; position: absolute; z-index: -1; inset: -14px -50px; background: radial-gradient(closest-side, rgb(26 33 66 / .9), transparent); }
+@keyframes cs-fade { from { opacity: 0; } }
+@keyframes cs-wait { from { opacity: .45; } }
+@keyframes cs-open { from { opacity: 0; scale: .35; } }
+@keyframes cs-dim { to { opacity: .32; } }
+@keyframes cs-spin { to { rotate: 360deg; } }
+@keyframes cs-flash { 0%, 100% { opacity: 0; scale: .3; } 35% { opacity: 1; scale: .9; } 100% { scale: 1.25; } }
+@keyframes cs-turn { from { transform: translateY(-36px) scale(.72) rotateY(0); } to { transform: translateY(0) scale(1) rotateY(540deg); } }
+@keyframes cs-rise { from { opacity: 0; translate: 0 10px; } }
+@media (prefers-reduced-motion: reduce) { #cs_show .cs-circle { animation: none; opacity: .32; } }
 
 @media (max-width: 600px) {
     #cs_dialog { width: 100vw; height: 100dvh; box-shadow: none; }
