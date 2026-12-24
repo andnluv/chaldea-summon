@@ -298,13 +298,17 @@ async function loadTags() {
 }
 /** 재림 단계의 모습: 재림 전, 1~2차, 3차부터 */
 const lookOf = asc => asc === 0 ? 0 : asc < 3 ? 1 : 2;
+/** ?: 확인된 태그가 없음, ~: 이름 태그가 없어 공식 그림의 생김새로 적음 */
 const knownTag = no => !!tags?.[no] && !tags[no][1].startsWith('?');
 /** 그릴 내용의 처음 값. 고친 적이 있으면 그것을 쓴다. */
 function subject(no, asc) {
     const saved = prefs().prompts?.[picKey(no, asc)];
     if (saved) return saved;
-    const [who, name, ...looks] = tags[no] ?? ['1other', ''];
-    return [who, /^1(girl|boy|other)$/.test(who) && !name.includes(',') ? 'solo' : '', name.replace('?', ''), looks[lookOf(asc)], 'fate/grand order', 'cowboy shot', 'standing', 'looking at viewer'].filter(Boolean).join(', ');
+    const [who, name, ...looks] = tags[no] ?? ['1other', ''], drawn = name.startsWith('~');
+    // 생김새로 적은 서번트는 그 단계의 옷이 따로 없으면 앞 단계의 옷을 쓴다.
+    const look = drawn ? looks.slice(0, lookOf(asc) + 1).findLast(Boolean) : looks[lookOf(asc)];
+    if (look?.startsWith('solo,')) return ['1other', look, 'fate/grand order', 'cowboy shot', 'standing', 'looking at viewer'].join(', ');   // 둘이 한 사람으로 합쳐지는 단계
+    return [who, /^1(girl|boy|other)$/.test(who) && (drawn || !name.includes(',')) ? 'solo' : '', name.replace(/^[?~]/, ''), look, 'fate/grand order', 'cowboy shot', 'standing', 'looking at viewer'].filter(Boolean).join(', ');
 }
 let job = null;                 // 그리는 중인 그림 { key, stop }. 한 번에 한 장만 만든다.
 const made = new Map();         // 만들었지만 아직 쓰기로 하지 않은 그림: 열쇠 → { blob, url }
@@ -533,7 +537,7 @@ const VIEWS = {
             back: 'gallery', long: nameKo(s).length > 13, top: [small(ASC_KO[ui.asc]), h('h1', { tabIndex: -1 }, nameKo(s))], side: [button('cs_brush', '그림 설정', () => go({ view: 'brush', bk: 'paint' }))],
             body: h('div', { className: 'cs-paint' }, h('div', { className: 'cs-stand' + (busy ? ' is-busy' : '') }, fig, busy && h('p', { role: 'status' }, '그리는 중')),
                 h('section', {}, head('그릴 내용'), h('textarea', { id: 'cs_text', rows: 6, value: text, readOnly: busy, 'aria-label': '그릴 내용', oninput: x => { ui.text = x.target.value; } }),
-                    h('p', { className: 'cs-dim' }, knownTag(c.no) ? '영어 태그로 적습니다. 화풍은 그림 설정에 적은 것이 뒤에 붙습니다.' : '확인된 태그가 없는 서번트라 닮지 않을 수 있습니다. 머리색과 옷차림을 영어 태그로 더 적어 주세요.'),
+                    h('p', { className: 'cs-dim' }, tags[c.no]?.[1].startsWith('~') ? `이름 태그가 없어 공식 그림의 생김새로 적었습니다.${tags[c.no][5]?.includes(lookOf(ui.asc)) ? ' 이 단계의 노출 있는 옷은 적지 않았습니다.' : ''} 화풍은 그림 설정에 적은 것이 뒤에 붙습니다.` : knownTag(c.no) ? '영어 태그로 적습니다. 화풍은 그림 설정에 적은 것이 뒤에 붙습니다.' : '확인된 태그가 없는 서번트라 닮지 않을 수 있습니다. 머리색과 옷차림을 영어 태그로 더 적어 주세요.'),
                     h('div', { className: 'cs-act' }, got && !busy && button('cs_again', '다시 만들기', make), !got && button('cs_file', '파일에서 고르기', () => choosePicture(c.no, ui.asc)),
                         got && button('cs_drop', '쓰지 않기', () => { drop(key); go({}); }), own && !got && button('cs_wipe', '그림 지우기', () => ask(`${ASC_KO[ui.asc]} 그림을 지울까요?`, KEEP, ['지우기', async () => { await forgetPicture(key); go({}); }]), 'cs-pill is-red')))),
             main: busy ? ['그만두기', () => job?.stop.abort()] : got ? ['이 그림 쓰기', use] : [own ? '새로 만들기' : '그림 만들기', make], seal: c.master,

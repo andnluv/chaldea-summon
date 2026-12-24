@@ -1,6 +1,7 @@
 // 그림 생성에 쓸 태그 목록(tags.json) 갱신용. 사용: node tools/build-tags.mjs <danbooru.csv> <JP basic_servant_lang_en.json>
 // 원본: https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/main/tags/danbooru.csv , https://api.atlasacademy.io/export/JP/basic_servant_lang_en.json
 // 결과: { 도감 번호: [인원, 인물 태그, 재림 전 모습, 1~2차 모습, 3차부터 모습] }. 이름으로 짐작했을 뿐 확인된 태그가 없으면 인물 태그 앞에 ?를 붙인다.
+// 확인된 태그가 없는 서번트는 tools/looks.json에 공식 그림을 보고 적은 생김새를 쓴다(인물 태그 앞에 ~). 마지막 배열은 어린아이로 보여 노출 있는 옷을 적지 않은 단계다.
 import fs from 'node:fs';
 const root = new URL('../', import.meta.url), [, , csvPath, enPath] = process.argv;
 const servants = JSON.parse(fs.readFileSync(new URL('servants.json', root), 'utf8'));
@@ -56,5 +57,7 @@ for (const s of servants) {
     if ((s.fun || s.no === 428) && first.has(tag) && !tag.startsWith('?')) { out[s.no] = [who, '?' + tag, null, null, null]; unknown.push(`${s.no} ${en.get(s.no)}`); }
     else first.set(tag, s.no);
 }
+const looks = JSON.parse(fs.readFileSync(new URL('tools/looks.json', root), 'utf8'));
+for (const [no, [who, common, look, omit]] of Object.entries(looks)) if (out[no]?.[1].startsWith('?')) { out[no] = [who, '~' + common, ...look, ...(omit ? [omit] : [])]; unknown.splice(unknown.findIndex(x => x.startsWith(no + ' ')), 1); }
 fs.writeFileSync(new URL('tags.json', root), '{\n' + Object.entries(out).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 console.log(Object.keys(out).length, '기 /', Object.values(out).filter(v => v[2] || v[3] || v[4]).length, '기는 단계 태그 있음 / 태그 없음', unknown.length, unknown.join(', '));
