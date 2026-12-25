@@ -182,7 +182,7 @@ async function open() {
     fonts();
     try { await loadTheme(); } catch (e) { return void toastr.error(e.message, '칼데아 소환실'); }
     if (dialog.open) return;
-    ui = { ...fresh(), draft: ui.draft };
+    ui = { ...fresh(), draft: ui.draft, master: (read().pending ?? read().last)?.master ?? null };
     dialog.showModal();
     draw();
 }
@@ -434,12 +434,12 @@ async function showSummon(s, master, again = false) {
 function entryOf(st) {
     const o = st.pending ?? st.last, wait = !!st.pending, s = byNo.get(o.no), c = o.no && contractOf(st, o.no), who = ['마스터', labelOf(o.master)];
     const servant = ['서번트', span('cs-two', span('', nameKo(s)), jaName(s))];
-    if (o.method === 'seal') return { title: wait ? '영주 대기 중' : '영주를 사용했습니다', note: wait ? '다음에 보내는 메시지에 누구에게 무엇을 명하는지 적어 주세요.' : '이번 답변에 영주의 효과가 담깁니다.',
+    if (o.method === 'seal') return { title: wait ? '영주 대기 중' : '영주 사용 완료', note: wait ? '다음에 보내는 메시지에 누구에게 무엇을 명하는지 적어 주세요.' : '이번 답변에 영주의 효과가 담깁니다.',
         rows: [who, ['쓰는 영주', '1획'], [wait ? '쓰고 나면' : '남은 영주', `${Math.max(0, sealsOf(st, o.master) - (wait ? 1 : 0))}획`]], undo: '영주 되돌리기', mark: sealMark(masterOf(o.master), sealsOf(st, o.master)) };
-    if (o.method === 'ascend') return { s, title: wait ? '재림 대기 중' : '재림했습니다', note: wait ? '다음에 보내는 메시지에서 재림합니다.' : '모습이 바뀌었다면 서번트 화면의 「지금 모습」에 적어 두세요.',
+    if (o.method === 'ascend') return { s, title: wait ? '재림 대기 중' : '재림 완료', note: wait ? '다음에 보내는 메시지에서 재림합니다.' : '모습이 바뀌었다면 서번트 화면의 「지금 모습」에 적어 두세요.',
         rows: [servant, ['재림', ASC_KO[ascOf(c) + (wait ? 1 : 0)]], who], undo: '재림 취소' };
     if (o.method === 'episode') return { s, title: '막간 대기 중', note: '다음에 보내는 메시지부터 막간의 이야기가 시작됩니다.', rows: [servant, ['막간', `${episodeOf(st, o.no, masters())?.n ?? ''}화`], who] };
-    if (!wait) return { s, title: '소환에 응답했습니다', note: '이번 답변에서 모습을 드러냅니다.', rows: [servant, ['클래스', `${classKo(s)} ★${s?.r ?? 0}`], who], undo: '소환 취소' };
+    if (!wait) return { s, title: '소환 완료', note: '이번 답변에서 모습을 드러냅니다.', rows: [servant, ['클래스', `${classKo(s)} ★${s?.r ?? 0}`], who], undo: '소환 취소' };
     const whom = { none: o.extra ? '모든 클래스에서 한 명' : '기본 일곱 클래스에서 한 명', class: `${CLASS[o.cls]?.[0]} 한 명` }[o.method];
     return { s, title: '소환 대기 중', note: '다음에 보내는 메시지가 소환 영창이 됩니다.', mark: s ? undefined : icon(o.method === 'class' ? o.cls : 'none'),
         rows: [who, ['소환 방식', WAYS[o.method][0]], s ? servant : ['부를 서번트', whom], ...(o.fun && !s ? [['버전', '수영복·이벤트 포함']] : [])] };
@@ -483,7 +483,9 @@ const search = (id, label, value, oninput) => h('label', { className: 'cs-find' 
 const VIEWS = {
     summon(st) {
         const m = masterOf(ui.master), o = form(), count = candidates(servants, st, o).length;
-        if (st.pending || (st.last && !ui.compose)) return status(st);
+        // 준비한 일이나 방금 끝난 일은 그 마스터의 화면에만 보인다. 다른 마스터로 바꾸면 새 소환을 고를 수 있다.
+        const doing = st.pending ?? (ui.compose ? null : st.last);
+        if (doing && masterOf(doing.master).id === m.id) return status(st);
         const fun = h('button', { type: 'button', role: 'switch', id: 'cs_fun', className: 'cs-toggle', 'aria-checked': String(ui.fun), onclick: () => go({ fun: !ui.fun }) }, span('', '수영복·이벤트 버전 포함'), h('b', { 'aria-hidden': 'true' }, ui.fun ? '켜짐' : '꺼짐'), h('i', {}));
         const many = small(`후보 ${count}명`);
         const right = {
@@ -578,10 +580,10 @@ const VIEWS = {
 function status(st) {
     const e = entryOf(st), o = st.pending ?? st.last;
     return {
-        top: [h('h1', { tabIndex: -1 }, e.title)], side: [!st.pending && e.undo && button('cs_undo', e.undo, undoLast)],
+        top: [small(labelOf(o.master)), h('h1', { tabIndex: -1 }, e.title)], side: [switcher()],
         body: h('div', { className: 'cs-status' }, h('div', { className: 'cs-stand' }, picture(e.s, e.s && picOf(e.s.no, ascOf(contractOf(st, e.s.no))), e.mark)),
             h('section', {}, h('p', { className: 'cs-note' }, e.note), h('dl', {}, e.rows.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
-                !st.pending && o.no && h('p', { className: 'cs-act' }, button('cs_see', '서번트 보기', () => go({ view: 'detail', no: o.no })), WAYS[o.method] && button('cs_replay', '연출 다시 보기', () => showSummon(e.s, o.master, true))))),
+                !st.pending && h('div', { className: 'cs-act' }, o.no && button('cs_see', '서번트 보기', () => go({ view: 'detail', no: o.no })), WAYS[o.method] && button('cs_replay', '연출 다시 보기', () => showSummon(e.s, o.master, true)), e.undo && button('cs_undo', e.undo, undoLast)))),
         main: st.pending ? ['준비 취소', cancel] : ['새 소환', () => go({ compose: true })], seal: o.master,
     };
 }
@@ -631,7 +633,8 @@ function strips(st, v) {
     const e = (st.pending || st.last) && entryOf(st), out = [];
     if (ui.say) out.push(bar('', ui.say));
     if (st.scene && !(ui.view === 'detail' && ui.no === st.scene.no)) out.push(bar('cs_go_scene', `${nameKo(byNo.get(st.scene.no))}의 막간 ${st.scene.ep}화가 진행 중입니다.`, { view: 'detail', no: st.scene.no }));
-    if (e && (st.pending ? ui.view !== 'summon' : ui.view === 'summon' && ui.compose)) out.push(bar('cs_go_entry', st.pending ? `${e.title}입니다.` : `방금 한 일: ${e.title}`, { view: 'summon', compose: false }));
+    const who = e && masterOf((st.pending ?? st.last).master), other = e && who.id !== masterOf(ui.master).id, whose = other ? who.label + ': ' : '';
+    if (e && (st.pending ? ui.view !== 'summon' || other : ui.view === 'summon' && (ui.compose || other))) out.push(bar('cs_go_entry', st.pending ? `${whose}${e.title}입니다.` : `${whose || '방금 한 일: '}${e.title}`, { view: 'summon', compose: false, master: who.id }));
     if (v.note) out.push(bar(...v.note));
     return out.length ? h('div', { className: 'cs-strips', role: 'status' }, out) : null;
 }
