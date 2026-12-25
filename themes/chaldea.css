@@ -69,7 +69,7 @@
 :is(#cs_dialog, #cs_show) .cs-seal i:nth-child(3) { background-image: var(--img-seal3); }
 :is(#cs_dialog, #cs_show) .cs-seal .is-used { opacity: .16; }
 :is(#cs_dialog, #cs_show) .cs-seal.is-own { width: 128px; height: 90px; margin-left: 0; }
-:is(#cs_dialog, #cs_show) .cs-seal.is-own i { background: var(--ink); -webkit-mask: var(--seal) center / contain no-repeat; mask: var(--seal) center / contain no-repeat; }
+:is(#cs_dialog, #cs_show) .cs-seal.is-own i { background: var(--seal-ink, var(--ink)); -webkit-mask: var(--seal) center / contain no-repeat; mask: var(--seal) center / contain no-repeat; }
 :is(#cs_dialog, #cs_show) .cs-grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 88px; gap: 8px; margin-top: 10px; }
 :is(#cs_dialog, #cs_show) .cs-cls { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font-size: 14px; line-height: 1.2; white-space: nowrap; }
 :is(#cs_dialog, #cs_show) .cs-cls .cs-icon { width: 28px; height: 28px; color: #56617d; }
@@ -160,6 +160,12 @@
 :is(#cs_dialog, #cs_show) .cs-none { max-width: 420px; margin: 90px auto 0; text-align: center; }
 :is(#cs_dialog, #cs_show) .cs-none p { font: 400 18px/1.6 var(--serif); }
 :is(#cs_dialog, #cs_show) .cs-none small { display: block; margin-top: 6px; color: var(--sub); }
+:is(#cs_dialog, #cs_show) .cs-side { gap: 6px 10px; flex-wrap: wrap; }
+:is(#cs_dialog, #cs_show) .cs-form { min-width: 0; padding: 0; }
+:is(#cs_dialog, #cs_show) .cs-form select { height: 44px; padding: 0 30px 0 16px; font-size: 14px; }
+:is(#cs_dialog, #cs_show) .cs-form select:focus-visible { outline: 0; }
+:is(#cs_dialog, #cs_show) .cs-form:has(:focus-visible) { outline: 1.5px solid #56648a; outline-offset: 2px; }
+:is(#cs_dialog, #cs_show) .cs-form i { position: absolute; right: 15px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); pointer-events: none; }
 :is(#cs_dialog, #cs_show) .cs-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
 :is(#cs_dialog, #cs_show) .cs-gallery > p { grid-column: 1 / -1; margin-top: 4px; color: var(--sub); }
 :is(#cs_dialog, #cs_show) .cs-slot { display: block; text-align: center; }

@@ -142,6 +142,11 @@ dt { font-size: 14px; color: var(--sub); } dd { font: 500 17px/1.4 var(--serif);
 .cs-none { max-width: 420px; margin: 90px auto 0; text-align: center; } .cs-none p { font: 400 18px/1.6 var(--serif); } .cs-none small { display: block; margin-top: 6px; font-size: 15px; color: var(--sub); }
 .cs-add .cs-finder { height: 370px; }
 
+/* 모습 고르기: 단추 모양은 바깥 label이 맡고 select는 투명하다 */
+.cs-side { gap: 6px 10px; flex-wrap: wrap; }
+.cs-form { min-width: 0; padding: 0; } .cs-form select { height: 44px; padding: 0 16px 0 2px; font-size: 14px; } .cs-form select:focus-visible { outline: 0; } .cs-form:has(:focus-visible) { outline: 1.5px solid #7f8fd0; outline-offset: 2px; }
+.cs-form i { position: absolute; right: 1px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); pointer-events: none; }
+
 /* 재림 단계별 그림 */
 .cs-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
 .cs-gallery > p { grid-column: 1 / -1; margin-top: 4px; color: var(--sub); }
@@ -188,7 +193,7 @@ dt { font-size: 14px; color: var(--sub); } dd { font: 500 17px/1.4 var(--serif);
 .cs-seals .cs-act { margin-left: auto; flex-wrap: nowrap; }
 .cs-seal { position: relative; flex: none; width: 46px; height: 46px; } .cs-seal i { position: absolute; inset: 0; background: url(img/seal_s.webp) center / 100% 100%; } .cs-seal i:nth-child(2) { background-image: url(img/seal_c.webp); } .cs-seal i:last-child { transform: scaleX(-1); }
 .cs-seal .is-used { opacity: .16; }
-.cs-seal.is-own { width: 78px; height: 55px; } .cs-seal.is-own i { transform: none; background: #2b355f; -webkit-mask: var(--seal) center / contain no-repeat; mask: var(--seal) center / contain no-repeat; }
+.cs-seal.is-own { width: 78px; height: 55px; } .cs-seal.is-own i { transform: none; background: var(--seal-ink, #2b355f); -webkit-mask: var(--seal) center / contain no-repeat; mask: var(--seal) center / contain no-repeat; }
 .cs-foot.is-asking { justify-content: space-between; gap: 20px; } .is-asking .cs-act { flex-wrap: nowrap; }
 
 @media (min-width: 601px) and (max-width: 920px) {

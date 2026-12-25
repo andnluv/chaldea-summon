@@ -1,12 +1,13 @@
 // 칼데아 소환실 (SillyTavern third-party extension)
-import { ASC_KO, CLASS, MAX_ASC, MAX_BOND, MAX_SEALS, ascOf, bondOf, candidates, contractOf, editContract, endEpisode, episodeOf, eventPrompt, growBonds, history, knownOf, label, newState, note, prepareAscend, prepareEpisode, prepareSeal, readMasters, recoverSeal, release, rosterPrompt, sealsOf, settle, undo } from './core.js';
+import { ASC_KO, CLASS, MAX_ASC, MAX_BOND, MAX_SEALS, ascOf, bondOf, candidates, contractOf, editContract, endEpisode, episodeOf, eventPrompt, formOf, formPrompt, growBonds, history, knownOf, label, newState, note, prepareAscend, prepareEpisode, prepareSeal, readMasters, recoverSeal, release, rosterPrompt, sealsOf, settle, undo } from './core.js';
 
 const KEY = 'chaldea_summon';
 const ctx = () => SillyTavern.getContext();
 let servants = [], byNo = new Map(), dialog;
 
 const card = () => { const c = ctx(); return c.groupId ? null : c.characters?.[c.characterId]; };
-const masters = () => readMasters(card()?.data?.extensions?.[KEY]);
+/** 카드의 마스터 목록. 고른 모습(성별 등)이 있으면 그 문양을 쓴다. */
+const masters = () => readMasters(card()?.data?.extensions?.[KEY]).map(m => { const f = formOf(read(), m); return f?.seal ? { ...m, seal: f.seal, sealColor: f.sealColor } : m; });
 const labelOf = id => (masters().find(m => m.id === id) ?? masters()[0]).label;
 
 /** 전용 카드에서만 동작한다: 카드 extensions.chaldea_summon이 있거나 이름이 칼데아/カルデア */
@@ -32,7 +33,7 @@ async function write(st) {
 function sync() {
     const c = ctx(), on = isActive(), st = on ? read() : newState();
     // position 1 = 채팅 안. 결과 프롬프트는 scan을 켜서 그 서번트의 로어북 항목도 함께 불러온다.
-    c.setExtensionPrompt(KEY + '_roster', on ? rosterPrompt(st, byNo, masters(), c.name1) : '', 1, 4, false, 0);
+    c.setExtensionPrompt(KEY + '_roster', on ? [formPrompt(st, masters(), c.name1), rosterPrompt(st, byNo, masters(), c.name1)].filter(Boolean).join('\n\n') : '', 1, 4, false, 0);
     c.setExtensionPrompt(KEY + '_result', on ? eventPrompt(st, byNo, masters(), c.name1) : '', 1, 0, true, 0);
     document.getElementById('cs_menu')?.classList.toggle('cs-hidden', !on);
 }
@@ -447,16 +448,19 @@ function entryOf(st) {
 
 /** 영주 문양. 카드에 그림 세 장이 있으면 그것을, 없으면 테마의 문양을 쓴다. 쓴 획부터 흐려진다. */
 const sealMark = (m, n) => h('span', { className: 'cs-seal' + (m.seal ? ' is-own' : ''), 'aria-hidden': 'true' },
-    times(MAX_SEALS, i => h('i', { className: i < MAX_SEALS - n ? 'is-used' : '', style: m.seal ? `--seal:url(${m.seal[i]})` : '' })));
+    times(MAX_SEALS, i => h('i', { className: i < MAX_SEALS - n ? 'is-used' : '', style: m.seal ? `--seal:url(${m.seal[i]});${m.sealColor ? `--seal-ink:${m.sealColor}` : ''}` : '' })));
 function sealBox(st, id) {
     const m = masterOf(id), n = sealsOf(st, id);
     return h('div', { className: 'cs-seals' }, sealMark(m, n), h('p', {}, small(m.label), `영주 ${n}획`),
         h('div', { className: 'cs-act' }, n < MAX_SEALS && button('cs_seal_back', '1획 회복', () => change(s => recoverSeal(s, id))), n > 0 && st.pending?.method !== 'seal' && button('cs_seal_use', '1획 사용', () => useSeal(id))));
 }
 
-/** 마스터 바꾸기. 둘이면 단추 하나, 셋부터는 고르는 칸 */
+/** 모습(성별 등) 고르기와 마스터 바꾸기. 마스터는 둘이면 단추 하나, 셋부터는 고르는 칸 */
 function switcher() {
-    const all = masters(), now = masterOf(ui.master), other = all.find(m => m.id !== now.id);
+    const all = masters(), now = masterOf(ui.master), other = all.find(m => m.id !== now.id), form = formOf(read(), now);
+    return [form && h('label', { className: 'cs-pill cs-form' }, h('select', { id: 'cs_form', 'aria-label': `${now.label}의 모습`, onchange: e => { const id = e.target.value; void change(st => { (st.forms ??= {})[now.id] = id; }); } }, now.forms.map(f => h('option', { value: f.id, selected: f.id === form.id }, f.label))), h('i', {})), masterSwitch(all, now, other)];
+}
+function masterSwitch(all, now, other) {
     if (all.length < 2) return null;
     if (all.length === 2) return button('cs_who', `${other.label}로 바꾸기`, () => go({ master: other.id }));
     return h('select', { id: 'cs_who', className: 'cs-pill', 'aria-label': '마스터 바꾸기', onchange: e => go({ master: e.target.value }) }, all.map(m => h('option', { value: m.id, selected: m.id === now.id }, m.label)));

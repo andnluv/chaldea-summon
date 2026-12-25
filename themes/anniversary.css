@@ -164,6 +164,12 @@
 :is(#cs_dialog, #cs_show) .cs-none p { font: 400 18px/1.6 var(--serif); }
 :is(#cs_dialog, #cs_show) .cs-none small { display: block; margin-top: 6px; font-size: 15px; color: var(--sub); }
 :is(#cs_dialog, #cs_show) .cs-add .cs-finder { height: 370px; }
+:is(#cs_dialog, #cs_show) .cs-side { gap: 6px 10px; flex-wrap: wrap; }
+:is(#cs_dialog, #cs_show) .cs-form { min-width: 0; padding: 0; }
+:is(#cs_dialog, #cs_show) .cs-form select { height: 44px; padding: 0 16px 0 2px; font-size: 14px; }
+:is(#cs_dialog, #cs_show) .cs-form select:focus-visible { outline: 0; }
+:is(#cs_dialog, #cs_show) .cs-form:has(:focus-visible) { outline: 1.5px solid #7f8fd0; outline-offset: 2px; }
+:is(#cs_dialog, #cs_show) .cs-form i { position: absolute; right: 1px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.25px 1.25px 0; transform: rotate(45deg); pointer-events: none; }
 :is(#cs_dialog, #cs_show) .cs-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
 :is(#cs_dialog, #cs_show) .cs-gallery > p { grid-column: 1 / -1; margin-top: 4px; color: var(--sub); }
 :is(#cs_dialog, #cs_show) .cs-slot { display: block; text-align: center; }
@@ -221,7 +227,7 @@
 :is(#cs_dialog, #cs_show) .cs-seal i:last-child { transform: scaleX(-1); }
 :is(#cs_dialog, #cs_show) .cs-seal .is-used { opacity: .16; }
 :is(#cs_dialog, #cs_show) .cs-seal.is-own { width: 78px; height: 55px; }
-:is(#cs_dialog, #cs_show) .cs-seal.is-own i { transform: none; background: #2b355f; -webkit-mask: var(--seal) center / contain no-repeat; mask: var(--seal) center / contain no-repeat; }
+:is(#cs_dialog, #cs_show) .cs-seal.is-own i { transform: none; background: var(--seal-ink, #2b355f); -webkit-mask: var(--seal) center / contain no-repeat; mask: var(--seal) center / contain no-repeat; }
 :is(#cs_dialog, #cs_show) .cs-foot.is-asking { justify-content: space-between; gap: 20px; }
 :is(#cs_dialog, #cs_show) .is-asking .cs-act { flex-wrap: nowrap; }
 @media (min-width: 601px) and (max-width: 920px) {

@@ -15,6 +15,11 @@ export const DEFAULT_MASTERS = [
     { id: 'user', label: '나', name: '{{user}}' },
     { id: 'ritsuka', label: '후지마루', name: '藤丸立香' },
 ];
+/** 후지마루는 성별을 고를 수 있다. 카드에 forms가 없으면 이것을 쓴다. */
+const RITSUKA = [
+    { id: 'male', label: '남성', note: '男性。黒髪、青い目。一人称は「俺」。' },
+    { id: 'female', label: '여성', note: '女性。オレンジ色の髪を片側で結び、目は金色。一人称は「私」。' },
+];
 
 /** 카드에 직접 담은 그림만 받는다. 바깥 주소는 쓰지 않는다. */
 const IMAGE = /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/;
@@ -26,8 +31,22 @@ export function readMasters(config) {
     return (list.length ? list : DEFAULT_MASTERS).map(m => ({
         id: m.id, name: m.name, label: typeof m.label === 'string' && m.label ? m.label : m.name,
         align: Array.isArray(m.align) ? m.align : [], ties: m.ties && typeof m.ties === 'object' ? m.ties : {},
-        seal: Array.isArray(m.seal) && m.seal.length === 3 && m.seal.every(x => IMAGE.test(x)) ? m.seal : null,
+        ...sealOf(m), forms: readForms(m),
     }));
+}
+const sealOf = o => ({ seal: Array.isArray(o.seal) && o.seal.length === 3 && o.seal.every(x => IMAGE.test(x)) ? o.seal : null, sealColor: /^#[0-9a-f]{6}$/i.test(o.sealColor) ? o.sealColor : null });
+/** 고를 수 있는 모습(성별 등). 하나뿐이면 고를 것이 없으므로 둘부터 쓴다. */
+function readForms(m) {
+    const seen = new Set(), list = Array.isArray(m.forms) ? m.forms : m.name === '藤丸立香' ? RITSUKA : [];
+    const forms = list.filter(f => f && typeof f.id === 'string' && f.id && typeof f.label === 'string' && f.label && typeof f.note === 'string' && !seen.has(f.id) && seen.add(f.id)).slice(0, 6);
+    return forms.length > 1 ? forms.map(f => ({ id: f.id, label: f.label, note: f.note, ...sealOf(f) })) : [];
+}
+/** 이 채팅에서 고른 모습. 고른 적이 없으면 맨 앞의 것 */
+export const formOf = (st, m) => m.forms.find(f => f.id === st.forms?.[m.id]) ?? m.forms[0] ?? null;
+/** 고른 모습을 AI에 알린다. 계약한 서번트가 없어도 필요하다. */
+export function formPrompt(st, masters, user) {
+    const rows = masters.map(m => [m, formOf(st, m)]).filter(([, f]) => f?.note);
+    return rows.length ? ['[マスターの姿]', ...rows.map(([m, f]) => `- ${nameOf(m, user)}: ${f.note}`), '人物設定やこれまでの場面と違う場合も、地の文、台詞、呼び方をこれに合わせる。'].join('\n') : '';
 }
 const find = (masters, id) => masters.find(m => m.id === id) ?? masters[0];
 
