@@ -300,6 +300,12 @@ function pairLine(st, byNo) {
     const pairs = knownPairs(st, byNo);
     return pairs.length ? ['面識や因縁がある、または相手を意識しているサーヴァント: ' + pairs.map(p => `${p.from.ja}${p.both ? '⇔' : '→'}${p.to.ja}`).join('、') + '。関係の中身は原作に従い、知らなければ作らない。'] : [];
 }
+/** 마스터가 둘 이상이면 누가 누구에게 명령할 수 있는지 밝힌다. */
+function commandLine(rows, masters, user) {
+    if (masters.length < 2) return [];
+    const own = masters.map(m => [m, rows.filter(([c]) => find(masters, c.master) === m).map(([, s]) => s.ja)]).filter(([, s]) => s.length);
+    return [`命令できる相手: ${own.map(([m, s]) => `${nameOf(m, user)}→${s.join('、')}`).join('／')}。サーヴァントに命令できるのは契約したマスターだけで、ほかのマスターは直接指示せず、契約したマスターに相談する。サーヴァントもほかのマスターの指示では動かず、自分のマスターの言葉を待つか自分で判断する。直前までの場面がこれと違っていても、ここに合わせる。`];
+}
 /** 쓴 적이 있는 마스터의 남은 획수만 알린다. */
 function sealLine(st, masters, user) {
     const used = masters.filter(m => sealsOf(st, m.id) < MAX_SEALS);
@@ -310,6 +316,7 @@ export function rosterPrompt(st, byNo, masters, user) {
     const rows = active(st).map(c => [c, byNo.get(c.no)]).filter(([, s]) => s);
     if (!rows.length) return '';
     return ['[カルデアで契約中のサーヴァント]', ...rows.map(([c, s]) => `- ${s.ja}（${CLASS[s.cls][1]}）／マスター: ${nameOf(find(masters, c.master), user)}${growth(c)}`),
+        ...commandLine(rows, masters, user),
         ...(rows.some(([c]) => bondOf(c)) ? ['絆Lvは0から10までの、そのサーヴァントとマスターの信頼の深さ。態度と距離感に少しずつ反映し、数値は本文に出さない。恋愛感情とは限らない。'] : []),
         ...pairLine(st, byNo), ...sealLine(st, masters, user),
         ...(masters.some(isUser) ? [`${user}はマスターであり、サーヴァントではない。`] : []),
